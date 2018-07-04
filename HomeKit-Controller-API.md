@@ -1,0 +1,1 @@
+This page will describe the stable API for working as a Homekit controller with this python module.
