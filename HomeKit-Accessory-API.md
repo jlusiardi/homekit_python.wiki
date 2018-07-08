@@ -1,5 +1,13 @@
 This page will describe how to implement a HomeKit Accessory with this package.
 
+# Use Cases
+
+The HomeKit Accessory Api will cover the following use cases:
+ 1. Handle the communication with HomeKit controllers
+ 2. Add accessories to the server
+ 3. Add services to accessories
+ 4. React to HomeKit requests via callbacks
+
 # Example
 
 ```python
