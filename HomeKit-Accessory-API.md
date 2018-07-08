@@ -36,3 +36,7 @@ server.serve_forever()
 server.unpublish_device()
 server.shutdown()
 ```
+
+# How are services created
+
+Each service must inherit `homekit.model.services.AbstractService`. Each service must have at least one characteristic. To ease adding characteristics, each characteristic has an associated mixin. E.g. the `OnCharacteristic` has the `OnCharacteristicMixin`, that on inheritance adds an `OnCharacteristic` and 2 callback setter functions to the inheriting class.
