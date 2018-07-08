@@ -15,7 +15,8 @@ The HomeKit Accessory Api will cover the following use cases:
 server = AccessoryServer(config_file, logger)
 
 # create an accessory
-accessory = Accessory('Name', 'Manufacturer', 'Model', 'SerialNumber', 'FirmwareRevision')
+accessory = Accessory('Name', 'Manufacturer', 'Model', \
+                      'SerialNumber', 'FirmwareRevision')
 
 # create a service 
 lightBulbService = LightBulbService()
