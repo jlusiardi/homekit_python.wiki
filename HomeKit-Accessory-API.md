@@ -8,6 +8,12 @@ The HomeKit Accessory Api will cover the following use cases:
  3. Add services to accessories
  4. React to HomeKit requests via callbacks
 
+# Implementation
+
+The use cases are split onto two main classes. These are shown in the class diagram below:
+
+![UML Class diagram for Accessory API](https://github.com/jlusiardi/homekit_python/wiki/accessory.png)
+
 # Example
 
 ```python
@@ -39,4 +45,7 @@ server.shutdown()
 
 # How are services created
 
-Each service must inherit `homekit.model.services.AbstractService`. Each service must have at least one characteristic. To ease adding characteristics, each characteristic has an associated mixin. E.g. the `OnCharacteristic` has the `OnCharacteristicMixin`, that on inheritance adds an `OnCharacteristic` and 2 callback setter functions to the inheriting class.
+Each service must inherit `homekit.model.services.AbstractService`. Each service must have at least one characteristic. 
+To ease adding characteristics, each characteristic has an associated mixin. E.g. the `OnCharacteristic` has the 
+`OnCharacteristicMixin`, that on inheritance adds an `OnCharacteristic` and 2 callback setter functions to the inheriting 
+class.

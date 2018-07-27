@@ -60,11 +60,11 @@ this call is handled.
 
 #### Parameters
 
- 1. `accessory_id`: the HomeKit accessory's pairing id (field `id` of the results of `discover`)
+ 1. `accessory_id`: the HomeKit accessory's pairing id (field `id` of the results of `discover`).
     
 #### Result
 
-This method does not return anything but raises a `AccessoryNotFoundException` if no device could be looked up via 
+This method does not return anything but raises a `AccessoryNotFoundError` if no device could be looked up via 
 Bonjour. 
 
 ### homekit.Controller.load_data
@@ -78,7 +78,7 @@ methods that change pairing information (`perform_pairing` and `remove_pairing`)
 
 #### Result
 
-This method does not return anything but raises `ConfigLoadingException` on any error while loading the data.
+This method does not return anything but raises `ConfigLoadingError` on any error while loading the data.
 
 ### homekit.Controller.save_data
 
@@ -91,20 +91,43 @@ program that uses the controller.
 
 #### Result
 
-This method does not return anything but raises `ConfigSavingException` on any error while loading the data.
+This method does not return anything but raises `ConfigSavingError` on any error while loading the data.
 
 
 ### homekit.Controller.get_pairings
 
+This method offers access to all known pairing of the controller. 
+
 #### Parameters
 
+No parameter is required.
+
 #### Result
+
+This method returns a dict of aliases to pairing objects. The aliases are given while performing a pairing operation. 
 
 ### homekit.Controller.perform_pairing
 
+This method performs a pairing operation with a previously unpaired device. After a successful pairing the method 
+`save_data` should be called to persist the pairing data.
+
 #### Parameters
 
+ 1. `alias`: The alias under which the device will be known to the controller, e.g. `KitchenLight`.
+ 2. `accessory_id`: The HomeKit accessory's pairing id (field `id` of the results of `discover`).
+ 3. `pin`: The HomeKit accessory's pairing PIN as printed on the device. 
+
 #### Result
+
+No return value but there are some exceptions to be raised on errors :
+ * `AccessoryNotFoundError`
+ * `AlreadyPairedError`
+ * `UnavailableError`
+ * `MaxTriesError`
+ * `BusyError`
+ * `AuthenticationError`
+ * `MaxPeersError`
+ * `IllegalDataError`
 
 ### homekit.Controller.remove_pairing
 
