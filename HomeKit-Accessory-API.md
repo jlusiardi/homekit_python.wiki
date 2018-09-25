@@ -75,7 +75,29 @@ Please adjust **host_ip** to an IP address on your machine that is reachable fro
 
 # How are services created
 
-Each service must inherit `homekit.model.services.AbstractService`. Each service must have at least one characteristic. 
-To ease adding characteristics, each characteristic has an associated mixin. E.g. the `OnCharacteristic` has the 
-`OnCharacteristicMixin`, that on inheritance adds an `OnCharacteristic` and 2 callback setter functions to the inheriting 
-class.
+Each service must inherit `homekit.model.services.AbstractService` and must have at least one characteristic.
+To ease adding characteristics, each characteristic has an associated mix-in. E.g. the `OnCharacteristic` has the 
+`OnCharacteristicMixin`, that on inheritance adds an `OnCharacteristic` and 2 callback setter functions to the inheriting class.
+
+Example **OnCharacteristicMixin** and **LightBulbService**:
+
+```python
+class OnCharacteristicMixin(object):
+    def __init__(self, iid):
+        self._onCharacteristic = OnCharacteristic(iid)
+        self.characteristics.append(self._onCharacteristic)
+
+    def set_on_set_callback(self, callback):
+        self._onCharacteristic.set_set_value_callback(callback)
+
+    def set_on_get_callback(self, callback):
+        self._onCharacteristic.set_get_value_callback(callback)
+
+
+class LightBulbService(AbstractService, OnCharacteristicMixin):
+    def __init__(self):
+        AbstractService.__init__(self, ServicesTypes.get_uuid('public.hap.service.lightbulb'), get_id())
+        OnCharacteristicMixin.__init__(self, get_id())
+```
+
+The **LightBulbService** should switchable (on / off) so we add the **_onCharacteristic** via the mix-in. Just inherited and initialize it.
