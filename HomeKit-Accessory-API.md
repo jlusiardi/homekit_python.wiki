@@ -16,9 +16,15 @@ The use cases are split onto two main classes. These are shown in the class diag
 
 # Example
 
+This example shall demonstrate how to implement a simple HomeKit Accessory acting as a light bulb. It can just be turned on and off.
+
 ```python
+# callback function
+def callback_function(value):
+  print(value)
+
 # create server
-server = AccessoryServer(config_file, logger)
+server = AccessoryServer(config_file)
 
 # create an accessory
 accessory = Accessory('Name', 'Manufacturer', 'Model', \
@@ -42,6 +48,30 @@ server.serve_forever()
 server.unpublish_device()
 server.shutdown()
 ```
+
+The configuration file contains the persistent data for the accessory:
+
+```json
+{
+  "accessory_ltpk": "7986cf939de8986f428744e36ed72d86189bea46b4dcdc8d9d79a3e4fceb92b9",
+  "accessory_ltsk": "3d99f3e959a1f93af4056966f858074b2a1fdec1c5fd84a51ea96f9fa004156a",
+  "accessory_pairing_id": "12:34:56:78:AB:CD",
+  "accessory_pin": "081-54-711",
+  "c#": 1,
+  "category": "Lightbulb",
+  "host_ip": "127.0.0.1",
+  "host_port": 12345,
+  "name": "demoLight",
+  "peers": {
+    "47447316-2cda-4fb6-a8c7-dd45e3d6c8f8": {
+      "admin": true,
+      "key": "ee56badb65f151e338b4fee26bd3768157aa996002790acc8a06cd1dfb678534"
+    }
+  },
+  "unsuccessful_tries": 0
+}
+```
+Please adjust **host_ip** to an IP address on your machine that is reachable from your iOS device and **host_port** to an unused one.
 
 # How are services created
 
