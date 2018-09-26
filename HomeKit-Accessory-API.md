@@ -100,4 +100,4 @@ class LightBulbService(AbstractService, OnCharacteristicMixin):
         OnCharacteristicMixin.__init__(self, get_id())
 ```
 
-The **LightBulbService** should switchable (on / off) so we add the **_onCharacteristic** via the mix-in. Just inherited and initialize it.
+The **LightBulbService** should be switchable (on / off) so we add the **_onCharacteristic** via the mix-in. Just inherited and initialize it and the to methods (**set_on_set_callback** and **set_on_get_callback**) are available.
