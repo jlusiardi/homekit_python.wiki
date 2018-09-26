@@ -1,30 +1,31 @@
-This page will describe the stable API for working as a Homekit controller with this python module.
+This page will describe the stable API for acting as a Homekit controller with this python module.
 
 # Use Cases
 
-The HomeKit Controller Api will cover the following use cases:
+The HomeKit Controller API will cover the following use cases:
  1. discover HomeKit enabled devices
  2. identify unpaired and paired HomeKit devices
  3. pair HomeKit devices
  4. read out the HomeKit accessories of a device
- 5. read out one or more characteristics of a accessory
- 6. write back one or more characteristics of a accessory
- 7. register for events send back by the accessory
+ 5. read out one or more characteristics of an accessory
+ 6. write back one or more characteristics of an accessory
+ 7. register for events send back by the accessory to the controller
  8. remove the pairing with a device
 
-Wifi only at the moment!
+**Important**
+Only IP Accessories are currently supported. No Bluetooth LE yet.
 
 # Implementation
 
-The use cases are split onto two main classes. These are shown in the class diagram below:
+The use cases are split into two main classes. These are shown in the class diagram below:
 
 ![UML Class diagram for Controller API](https://github.com/jlusiardi/homekit_python/wiki/controller.png)
 
-To make handling of paired accessories easier, pairings will have an alias as a shortcut.
+To make handling of paired accessories easier, pairings will have an alias as a shortcut in the controller objects.
 
 ## homekit.Controller
 
-This class replaces the iOS Device acting as Controller in the typical scenario.
+This class replaces the iOS Device acting as Controller in typical scenarios.
 
 ### homekit.Controller.discover
 
@@ -41,22 +42,18 @@ keys:
  * `address`: the IP address of the accessory
  * `port`: the used IP port
  * `c#`: the configuration number 
- * `ff` / `flags`: the numerical and human readable version of the feature flags (supports pairing or not, see table 5-8 
-   page 69 or homekit.model.FeatureFlags) 
+ * `ff` / `flags`: the numerical and human readable version of the feature flags (supports pairing or not, see table 5-8 page 69 or homekit.model.FeatureFlags) 
  * `id`: the accessory's pairing id 
  * `md`: the model name of the accessory 
  * `pv`: the protocol version
  * `s#`: the current state number
  * `sf`: the status flag (see table 5-9 page 70)
- * `ci` / `category`: the category identifier in numerical and human readable form. For more information see table 12-3 
-   page 254 or homekit.model.Categories
+ * `ci` / `category`: the category identifier in numerical and human readable form. For more information see table 12-3 page 254 or homekit.model.Categories
 
- 
 
 ### homekit.Controller.identify
 
-This method is used to trigger the identification of an unpaired HomeKit Accessory. It is depending on the device how 
-this call is handled. 
+This method is used to trigger the identification of an unpaired HomeKit Accessory. It is depending on the device's implementation on how it reacts to this call. A light bulb may be flashing in a specific pattern or a switch plug might turn its status LED on and off.
 
 #### Parameters
 
@@ -64,13 +61,11 @@ this call is handled.
     
 #### Result
 
-This method does not return anything but raises a `AccessoryNotFoundError` if no device could be looked up via 
-Bonjour. 
+This method does not return anything but raises a `AccessoryNotFoundError` if no device with the `accessory_id` could be looked up via Bonjour. 
 
 ### homekit.Controller.load_data
 
-This method loads previously stored data about the pairings known to this controller. Should be performed after all 
-methods that change pairing information (`perform_pairing` and `remove_pairing`).
+This method loads previously stored data about the pairings known to this controller from a file. Should be performed at the beginning of a program that uses the controller.
 
 #### Parameters
 
@@ -82,12 +77,11 @@ This method does not return anything but raises `ConfigLoadingError` on any erro
 
 ### homekit.Controller.save_data
 
-This method saves data about the pairings known to this controller to a file. Should be performed at the beginning of a
-program that uses the controller.
+This method saves data about the pairings known to this controller to a file. Should be performed after all methods that change pairing information (`perform_pairing` and `remove_pairing`).
 
 #### Parameters
 
- 1. `filename`: The file that should be saved. 
+ 1. `filename`: The file that should be saved to. 
 
 #### Result
 
@@ -104,7 +98,7 @@ No parameter is required.
 
 #### Result
 
-This method returns a dict of aliases to pairing objects. The aliases are given while performing a pairing operation. 
+This method returns a dict of aliases to pairing objects. The aliases are defined while performing a pairing operation. 
 
 ### homekit.Controller.perform_pairing
 
@@ -120,21 +114,29 @@ This method performs a pairing operation with a previously unpaired device. Afte
 #### Result
 
 No return value but there are some exceptions to be raised on errors :
- * `AccessoryNotFoundError`
- * `AlreadyPairedError`
- * `UnavailableError`
- * `MaxTriesError`
- * `BusyError`
- * `AuthenticationError`
- * `MaxPeersError`
- * `IllegalDataError`
+ * `AccessoryNotFoundError`: no device with the `accessory_id` could be found
+ * `AlreadyPairedError`: the alias is already used for a pairing
+ * `UnavailableError`: the device is already paired to some other controller. Unpair it first.
+ * `MaxTriesError`: if the device received more than 100 unsuccessful pairing attempts
+ * `BusyError`: if a parallel pairing is ongoing
+ * `AuthenticationError`: if the verification of the device's SRP proof fails, e.g. on a wrong pin
+ * `MaxPeersError`: if the device cannot accept an additional pairing
+ * `IllegalDataError`: if the verification of the accessory's data fails
 
 ### homekit.Controller.remove_pairing
 
+Removes a pairing between controller and accessory. Pairing data is cleared on both ends so the accessory can be paired by controller's again.
+
 #### Parameters
+
+ 1. `alias`: The alias under which the device will be known to the controller, e.g. `KitchenLight`.
 
 #### Result
 
+No return value but there are some exceptions to be raised on errors :
+ * `AuthenticationError`: no device with the `accessory_id` could be found
+ * `AccessoryNotFoundError`: if the device can not be found via zeroconf e.g. if it is out of reach or turned off
+ * `UnknownError`: on unknown errors
 
 ## homekit.Pairing
 
