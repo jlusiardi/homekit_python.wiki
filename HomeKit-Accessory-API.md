@@ -8,6 +8,9 @@ The HomeKit Accessory Api will cover the following use cases:
  3. Add services to accessories
  4. React to HomeKit requests via callbacks
 
+**Important**
+Only IP Accessories are currently supported. No Bluetooth LE yet.
+
 # Implementation
 
 The use cases are split onto two main classes. These are shown in the class diagram below:
