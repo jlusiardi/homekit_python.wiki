@@ -7,9 +7,9 @@ The HomeKit Controller API will cover the following use cases:
  2. identify unpaired and paired HomeKit devices (see [homekit.Controller.identify](#homekitcontrolleridentify) and [homekit.Pairing.identify](#homekitpairingput_characteristics))
  3. pair HomeKit devices (see [homekit.Controller.perform_pairing](#homekitcontrollerperform_pairing))
  4. read out the HomeKit accessories of a device (see [homekit.Pairing.list_accessories_and_characteristics](#homekitpairinglist_accessories_and_characteristics))
- 5. read out one or more characteristics of an accessory (see [homekit.Pairing.list_accessories_and_characteristics](#homekitpairinglist_accessories_and_characteristics))
+ 5. read out one or more characteristics of an accessory (see [homekit.Pairing.get_characteristics](#homekitpairingget_characteristics))
  6. write back one or more characteristics of an accessory (see [homekit.Pairing.put_characteristics](#homekitpairingput_characteristics))
- 7. register for events send back by the accessory to the controller (see [homekit.Pairing.get_characteristics](#homekitpairingget_characteristics))
+ 7. register for events send back by the accessory to the controller (see [homekit.Pairing.get_events](#homekitpairingget_events))
  8. remove the pairing with a device (see [homekit.Controller.remove_pairing](#homekitcontrollerremove_pairing))
 
 **Important**
