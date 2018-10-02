@@ -143,8 +143,125 @@ No return value but there are some exceptions to be raised on errors :
 This class represents the pairing between the controller and a HomeKit accessory.
 
 
-### homekit.Pairing.get_accessories
+### homekit.Pairing.list_accessories_and_characteristics
+
+Retrieves the accessories and characteristics behind a pairing.
+
+#### Parameters
+
+No parameters are required.
+
+#### Result
+
+If the call is successful, it returns data as specified in chapter 5.6 page 71 ff in the specification. In addtion it may raise the following error:
+ * `AccessoryNotFoundError`: if the device can not be found via zeroconf e.g. if it is out of reach or turned off
+
+ The resulting data is structured like this:
+
+ ```
+ [
+    {
+        'aid': 1,
+        'services': [
+            {
+                'iid': 2,
+                'type': '0000003E-0000-1000-8000-0026BB765291',
+                'characteristics': [
+                    {
+                        'iid': 3,
+                        'perms': ['pw'],
+                        'format': 'bool',
+                        'description': 'Identify',
+                        'type': '00000014-0000-1000-8000-0026BB765291'
+                    }, ...
+                ]
+             }, ...
+        ]
+    }
+]
+```
+
+### homekit.Pairing.get_characteristics
+
+Retrieves the current value of a list of characteristics and optional information if requested.
+
+#### Parameters
+ 1. `characteristics`: a list of 2 tupels of accessory id and instance id `(aid, iid)`
+ 2. `include_meta`: set to `True` if the result should contain meta information about the characteristics. This includes details about the format, unit and limits of the characteristics. (**optional**, default `False`)
+ 3. `include_perms`: set to `True` if the result should contain information about permissions for the characteristics.  (**optional**, default `False`)
+ 4. `include_type`: set to `True` if the result should contain information about the type for the characteristics. The type result refers to the UUID defined in the specification in chapter 8. The rules for abbreviations are defined in chapter 5.6.1 page 72. (**optional**, default `False`)
+ 5. `include_events`: set to `True` if the result should contain information if events are subscribed for by the caller.  (**optional**, default `False`)
+
+#### Result
+
+The result is a dict with tupels `(aid, iid)` as keys and dicts as values. The dict contains either information why the call failed (`status` and `description`) for the particular tupel of `(aid, iid)`, or it contains the requested information.
+
+As example, this is the result for a request for 3 characteristics (`1.50`, `1.2` and `1.3`) including meta data, permissions and type information:
+```
+{
+	(1, 50): {
+		'status': -70409,
+		'description': 'Resource does not exist.'
+    	},
+	(1, 2): {
+        	'type': '23',
+	        'format': 'string',
+	        'maxLen': 64,
+	        'perms': ['pr'],
+	        'value': 'Name Characteristic'
+	},
+    	(1, 3): {
+		'type': '20',
+		'format': 'string',
+		'maxLen': 64,
+		'perms': ['pr'],
+		'value': 'Manufacturer Characteristic'
+	}
+}
+```
+
+### homekit.Pairing.get_events
 
 #### Parameters
 
 #### Result
+
+
+### homekit.Pairing.list_pairings
+
+This method returns all pairings of a HomeKit accessory. This always includes the local controller and can only  be done by an admin controller.
+
+#### Parameters
+
+No paramters are required.
+
+#### Result
+
+One dict per pairing is returned in a list. These dicts contain keys for:
+ * pairingId: the pairing id of the controller
+ * publicKey: the ED25519 long-term public key of the controller
+ * permissions: bit value for the permissions
+ * controllerType: either admin or regular
+
+In addtion it may raise the following errors:
+ * `UnknownError`: if the function receives unexpected data
+ * `UnpairedError`: if the polled accessory is not paired
+
+### homekit.Pairing.put_characteristics
+
+#### Parameters
+
+#### Result
+
+
+### homekit.Pairing.identify
+
+This triggers the identify function for a paired accessory.
+
+#### Parameters
+
+No paramters are required.
+
+#### Result
+
+Returns `True` if the identify call could be executed successfully, `False` otherwise.
