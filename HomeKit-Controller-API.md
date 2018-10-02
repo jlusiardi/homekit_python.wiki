@@ -3,14 +3,14 @@ This page will describe the stable API for acting as a Homekit controller with t
 # Use Cases
 
 The HomeKit Controller API will cover the following use cases:
- 1. discover HomeKit enabled devices
- 2. identify unpaired and paired HomeKit devices
- 3. pair HomeKit devices
- 4. read out the HomeKit accessories of a device
- 5. read out one or more characteristics of an accessory
- 6. write back one or more characteristics of an accessory
- 7. register for events send back by the accessory to the controller
- 8. remove the pairing with a device
+ 1. discover HomeKit enabled devices (see [homekit.Controller.discover](#homekitcontrollerdiscover))
+ 2. identify unpaired and paired HomeKit devices (see [homekit.Controller.identify](#homekitcontrolleridentify) and [homekit.Pairing.identify](#homekitpairingput_characteristics))
+ 3. pair HomeKit devices (see [homekit.Controller.perform_pairing](#homekitcontrollerperform_pairing))
+ 4. read out the HomeKit accessories of a device (see [homekit.Pairing.list_accessories_and_characteristics](#homekitpairinglist_accessories_and_characteristics))
+ 5. read out one or more characteristics of an accessory (see [homekit.Pairing.list_accessories_and_characteristics](#homekitpairinglist_accessories_and_characteristics))
+ 6. write back one or more characteristics of an accessory (see [homekit.Pairing.put_characteristics](#homekitpairingput_characteristics))
+ 7. register for events send back by the accessory to the controller (see [homekit.Pairing.get_characteristics](#homekitpairingget_characteristics))
+ 8. remove the pairing with a device (see [homekit.Controller.remove_pairing](#homekitcontrollerremove_pairing))
 
 **Important**
 Only IP Accessories are currently supported. No Bluetooth LE yet.
@@ -26,6 +26,10 @@ To make handling of paired accessories easier, pairings will have an alias as a 
 ## homekit.Controller
 
 This class replaces the iOS Device acting as Controller in typical scenarios.
+
+
+
+
 
 ### homekit.Controller.discover
 
@@ -51,6 +55,9 @@ keys:
  * `ci` / `category`: the category identifier in numerical and human readable form. For more information see table 12-3 page 254 or homekit.model.Categories
 
 
+
+
+
 ### homekit.Controller.identify
 
 This method is used to trigger the identification of an unpaired HomeKit Accessory. It is depending on the device's implementation on how it reacts to this call. A light bulb may be flashing in a specific pattern or a switch plug might turn its status LED on and off.
@@ -63,6 +70,9 @@ This method is used to trigger the identification of an unpaired HomeKit Accesso
 
 This method does not return anything but raises a `AccessoryNotFoundError` if no device with the `accessory_id` could be looked up via Bonjour. 
 
+
+
+
 ### homekit.Controller.load_data
 
 This method loads previously stored data about the pairings known to this controller from a file. Should be performed at the beginning of a program that uses the controller.
@@ -74,6 +84,10 @@ This method loads previously stored data about the pairings known to this contro
 #### Result
 
 This method does not return anything but raises `ConfigLoadingError` on any error while loading the data.
+
+
+
+
 
 ### homekit.Controller.save_data
 
@@ -88,6 +102,9 @@ This method saves data about the pairings known to this controller to a file. Sh
 This method does not return anything but raises `ConfigSavingError` on any error while loading the data.
 
 
+
+
+
 ### homekit.Controller.get_pairings
 
 This method offers access to all known pairing of the controller. 
@@ -99,6 +116,10 @@ No parameter is required.
 #### Result
 
 This method returns a dict of aliases to pairing objects. The aliases are defined while performing a pairing operation. 
+
+
+
+
 
 ### homekit.Controller.perform_pairing
 
@@ -123,6 +144,10 @@ No return value but there are some exceptions to be raised on errors :
  * `MaxPeersError`: if the device cannot accept an additional pairing
  * `IllegalDataError`: if the verification of the accessory's data fails
 
+
+
+
+
 ### homekit.Controller.remove_pairing
 
 Removes a pairing between controller and accessory. Pairing data is cleared on both ends so the accessory can be paired by controller's again.
@@ -143,6 +168,9 @@ No return value but there are some exceptions to be raised on errors :
 This class represents the pairing between the controller and a HomeKit accessory.
 
 
+
+
+
 ### homekit.Pairing.list_accessories_and_characteristics
 
 Retrieves the accessories and characteristics behind a pairing.
@@ -157,29 +185,31 @@ If the call is successful, it returns data as specified in chapter 5.6 page 71 f
  * `AccessoryNotFoundError`: if the device can not be found via zeroconf e.g. if it is out of reach or turned off
 
  The resulting data is structured like this:
+ 
+	 [
+	    {
+		'aid': 1,
+		'services': [
+		    {
+			'iid': 2,
+			'type': '0000003E-0000-1000-8000-0026BB765291',
+			'characteristics': [
+			    {
+			        'iid': 3,
+			        'perms': ['pw'],
+			        'format': 'bool',
+			        'description': 'Identify',
+			        'type': '00000014-0000-1000-8000-0026BB765291'
+			    }, ...
+			]
+		     }, ...
+		]
+	    }
+	]
 
- ```
- [
-    {
-        'aid': 1,
-        'services': [
-            {
-                'iid': 2,
-                'type': '0000003E-0000-1000-8000-0026BB765291',
-                'characteristics': [
-                    {
-                        'iid': 3,
-                        'perms': ['pw'],
-                        'format': 'bool',
-                        'description': 'Identify',
-                        'type': '00000014-0000-1000-8000-0026BB765291'
-                    }, ...
-                ]
-             }, ...
-        ]
-    }
-]
-```
+
+
+
 
 ### homekit.Pairing.get_characteristics
 
@@ -198,33 +228,58 @@ The result is a dict with tupels `(aid, iid)` as keys and dicts as values. The d
 
 As example, this is the result for a request for 3 characteristics (`1.50`, `1.2` and `1.3`) including meta data, permissions and type information:
 ```
-{
-	(1, 50): {
-		'status': -70409,
-		'description': 'Resource does not exist.'
-    	},
-	(1, 2): {
-        	'type': '23',
-	        'format': 'string',
-	        'maxLen': 64,
-	        'perms': ['pr'],
-	        'value': 'Name Characteristic'
-	},
-    	(1, 3): {
-		'type': '20',
-		'format': 'string',
-		'maxLen': 64,
-		'perms': ['pr'],
-		'value': 'Manufacturer Characteristic'
+	{
+		(1, 50): {
+			'status': -70409,
+			'description': 'Resource does not exist.'
+	    	},
+		(1, 2): {
+			'type': '23',
+			'format': 'string',
+			'maxLen': 64,
+			'perms': ['pr'],
+			'value': 'Name Characteristic'
+		},
+	    	(1, 3): {
+			'type': '20',
+			'format': 'string',
+			'maxLen': 64,
+			'perms': ['pr'],
+			'value': 'Manufacturer Characteristic'
+		}
 	}
-}
 ```
+
+
+
+
 
 ### homekit.Pairing.get_events
 
+This function is used to register to events sent from an accessory. Om each event, the given call back function is called.
+
 #### Parameters
 
+1. `characteristics`: a list of 2-tupels of accessory id (aid) and instance id (iid)
+2. `callback_fun`: the callback function
+3. `max_events`: the maximum number of events to wait for. `-1` means unlimitted  (**optional**, default `-1`).
+4. `max_seconds`: the maximum number of seconds to wait for. This is no absolute hard limit, it may take a little longer, so don't use for timing critical stuff! `-1` means unlimitted  (**optional**, default `-1`).
+
 #### Result
+
+As main result, the callback function is called with a list of 3-tupels each time at least one event occurs. Thevalues in the 3-tupels are:
+ * accessory id (`aid`)
+ * instance id (`iid`)
+ * the value of the characteristic 
+
+If there is a problem while subscribing to the events, a dict is returned. This dict contains tupels `(aid, iid)` as key for all input tupels for which no events can be subscribed. The mapped values are dicts with keys:
+ * `status`: the numerical value as defined in table 5-12 on page 80 in the specification
+ * `description`: a textual representation of the status (the description column of table 5-12 on page 80)
+
+For more information see `homekit.protocol.statuscodes.HapStatusCodes`.
+
+
+
 
 
 ### homekit.Pairing.list_pairings
@@ -247,11 +302,31 @@ In addtion it may raise the following errors:
  * `UnknownError`: if the function receives unexpected data
  * `UnpairedError`: if the polled accessory is not paired
 
+
+
+
+
 ### homekit.Pairing.put_characteristics
+
+This function is used to change on or more characteristics to a new value. 
 
 #### Parameters
 
+1. `characteristics`: a list of characteristics (identified by accessory id `aid` and characteristic id `iid`) and the target value to set. E.g. `[(1,2,True), (1,3,0.2)]`
+2. `do_conversion`: set to `True` if a conversion into the format of the characteristic should be performed. (**optional**, default `False`)
+ 
 #### Result
+
+Returns a dict with the same number of keys as the first parameter. For each key `(aid, iid)`  it contains a dict with two keys:
+ * `status`: the numerical value as defined in table 5-12 on page 80 in the specification
+ * `description`: a textual representation of the status (the description column of table 5-12 on page 80)
+
+For more information see `homekit.protocol.statuscodes.HapStatusCodes`.
+
+In addtion, this function may raise a `FormatError` if the parameter `do_conversion` is set to `True` and the conversion into the characteristic's format cannot be performed, e.g. when boolean value is given but a numerical format is required).
+
+
+
 
 
 ### homekit.Pairing.identify
