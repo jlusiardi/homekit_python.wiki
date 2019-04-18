@@ -5,6 +5,8 @@ Please inform yourself how to reset the HomeKit Accessory under test to factory 
 
 # Step 1) - discovery
 
+[Documentation for the discover command](https://github.com/jlusiardi/homekit_python#discover)
+
 The first step is to check whether the accessory can be discovered:
 
 ```bash
@@ -29,13 +31,23 @@ Note down the Device ID for further steps.
 
 # Step 2) - unpaired identify (optional)
 
+[Documentation for the identify command](https://github.com/jlusiardi/homekit_python#identify)
+
 This step is optional since no output should be provided. Take a short note if the accessory under test reacts to the call as it does with the iOS app.
 
 ```bash
 python3 -m homekit.identitfy -d  ${Device ID} 
 ```
 
-# Step 3) - pairing
+# Step 3) - initialize controller storage (optional)
+
+[Documentation for the init_controller_storage command](https://github.com/jlusiardi/homekit_python#init_controller_storage)
+
+Use this command to create a new storage for the controller's data. Currently this is basically a file containing an empty JSON hash (`{}`).
+
+# Step 4) - pairing
+
+[Documentation for the pair command](https://github.com/jlusiardi/homekit_python#pair)
 
 The next step is to pair the accessory under test. Execute this command:
 
@@ -49,7 +61,9 @@ The output should be:
 Pairing for deviceUnderTest was established.
 ```
 
-# Step 4) - paired identify (optional)
+# Step 5) - paired identify (optional)
+
+[Documentation for the identitfy command](https://github.com/jlusiardi/homekit_python#identitfy)
 
 This step is optional since no output should be provided. Take a short note if the accessory under test reacts to the call as it does with the iOS app.
 
@@ -57,7 +71,9 @@ This step is optional since no output should be provided. Take a short note if t
 python3 -m homekit.identitfy -f test_report.json -a deviceUnderTest
 ```
 
-# Step 5) - get accessories 
+# Step 6) - get accessories 
+
+[Documentation for the get_accessories command](https://github.com/jlusiardi/homekit_python#get_accessories)
 
 This step checks for the ability on how to read out the available accessories.
 
@@ -83,11 +99,11 @@ Your output should look similar:
   1.13: 28.7999992370605 (Current Relative Humidity) >relative-humidity.current< [pr,ev]
 ```
 
-# Step 6) - get characteristics
+# Step 7) - get characteristics
 
-# Step 7) - put characteristics
+# Step 8) - put characteristics
 
-# Step 8) - get events
+# Step 9) - get events
 
 # Step XXX) - remove pairing
 
